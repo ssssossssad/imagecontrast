@@ -17,8 +17,6 @@ const overlayCanvas     = document.getElementById('overlayCanvas');
 const imagePreviewWrap  = document.getElementById('imagePreviewWrap');
 const uploadedImage     = document.getElementById('uploadedImage');
 const imageStats        = document.getElementById('imageStats');
-const avgContrastEl     = document.getElementById('avgContrast');
-const maxContrastEl     = document.getElementById('maxContrast');
 const pickedContrastEl  = document.getElementById('pickedContrast');
 const wcagBadgesImage   = document.getElementById('wcagBadgesImage');
 const pickedColorsBox   = document.getElementById('pickedColors');
@@ -151,57 +149,16 @@ function processImage(file) {
             overlayCanvas.height = imgHeight;
 
             imagePreviewWrap.hidden = false;
-            imageStats.hidden = false;
-            pickedPoints = [];
+            
+            // Hide stats and colors until user picks 2 points
+            imageStats.hidden = true;
             pickedColorsBox.hidden = true;
+            pickedPoints = [];
             overlayCanvas.getContext('2d').clearRect(0, 0, imgWidth, imgHeight);
-
-            analyzeImageContrast();
         };
         uploadedImage.src = e.target.result;
     };
     reader.readAsDataURL(file);
-}
-
-// Sample the image and compute average & max contrast
-function analyzeImageContrast() {
-    const data = imageCtx.getImageData(0, 0, imgWidth, imgHeight).data;
-    const step = Math.max(1, Math.floor(Math.sqrt(imgWidth * imgHeight) / 80));
-
-    let luminances = [];
-    for (let y = 0; y < imgHeight; y += step) {
-        for (let x = 0; x < imgWidth; x += step) {
-            const idx = (y * imgWidth + x) * 4;
-            const r = data[idx], g = data[idx+1], b = data[idx+2], a = data[idx+3];
-            if (a < 128) continue; // skip transparent
-            luminances.push(luminance(r, g, b));
-        }
-    }
-
-    if (luminances.length < 2) return;
-
-    // Sort luminances
-    luminances.sort((a, b) => a - b);
-
-    // Max contrast = darkest vs brightest
-    const maxC = contrastRatio(luminances[0], luminances[luminances.length - 1]);
-
-    // Average contrast: sample pairs of adjacent bins
-    let total = 0, count = 0;
-    const bins = 20;
-    const binSize = Math.floor(luminances.length / bins);
-    for (let i = 0; i < bins - 1; i++) {
-        const l1 = luminances[i * binSize];
-        const l2 = luminances[(i + 1) * binSize];
-        total += contrastRatio(l1, l2);
-        count++;
-    }
-    const avgC = count > 0 ? total / count : 1;
-
-    avgContrastEl.textContent = avgC.toFixed(2) + ':1';
-    maxContrastEl.textContent = maxC.toFixed(2) + ':1';
-    pickedContrastEl.textContent = '—';
-    renderWcagBadges(wcagBadgesImage, maxC);
 }
 
 // Pick colors by clicking on the image
@@ -227,6 +184,7 @@ overlayCanvas.addEventListener('click', e => {
         pickedContrastEl.textContent = c.toFixed(2) + ':1';
         renderWcagBadges(wcagBadgesImage, c);
         showPickedColors();
+        imageStats.hidden = false;
     }
 });
 
