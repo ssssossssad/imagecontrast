@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналізатор контрастності</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="tool-container">
+    <h2>Аналізатор контрастності (WCAG)</h2>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" data-tab="manual">🎨 Кольори вручну</button>
+        <button class="tab" data-tab="image">🖼️ Завантажити фото</button>
+    </div>
+
+    <!-- Manual mode -->
+    <div class="tab-content active" id="tab-manual">
+        <div class="controls">
+            <div class="control-group">
+                <label for="bgColor">Колір фону</label>
+                <input type="color" id="bgColor" value="#ffffff">
+                <span class="hex-label" id="bgHex">#ffffff</span>
+            </div>
+            <div class="control-group">
+                <label for="textColor">Колір тексту</label>
+                <input type="color" id="textColor" value="#000000">
+                <span class="hex-label" id="textHex">#000000</span>
+            </div>
+        </div>
+
+        <div class="preview-box" id="previewBox">
+            <p class="preview-text" id="previewText">Приклад інтерфейсу</p>
+        </div>
+
+        <div class="result" id="resultBox">
+            Коефіцієнт: 21:1 (Ідеально)
+        </div>
+
+        <div class="wcag-badges" id="wcagBadges"></div>
+    </div>
+
+    <!-- Image mode -->
+    <div class="tab-content" id="tab-image">
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <p>Перетягніть зображення сюди або натисніть для вибору</p>
+            <input type="file" id="imageInput" accept="image/*" hidden>
+            <button class="upload-btn" id="uploadBtn">Обрати файл</button>
+        </div>
+
+        <canvas id="imageCanvas" hidden></canvas>
+
+        <div class="image-preview-wrap" id="imagePreviewWrap" hidden>
+            <div class="image-container">
+                <img id="uploadedImage" alt="Завантажене зображення">
+                <canvas id="overlayCanvas"></canvas>
+            </div>
+            <p class="hint">Клікніть на два місця на зображенні, щоб порівняти кольори</p>
+            <div class="picked-colors" id="pickedColors" hidden>
+                <div class="picked-swatch">
+                    <input type="color" id="colorPicker1" class="picked-color-input">
+                    <input type="text" id="color1Label" class="hex-input" maxlength="7" placeholder="#000000">
+                </div>
+                <div class="vs">↔</div>
+                <div class="picked-swatch">
+                    <input type="color" id="colorPicker2" class="picked-color-input">
+                    <input type="text" id="color2Label" class="hex-input" maxlength="7" placeholder="#ffffff">
+                </div>
+            </div>
+        </div>
+
+        <div class="image-stats" id="imageStats" hidden>
+            <h3>Аналіз зображення</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Середня контрастність</span>
+                    <span class="stat-value" id="avgContrast">—</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Максимальна контрастність</span>
+                    <span class="stat-value" id="maxContrast">—</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Вибрані кольори</span>
+                    <span class="stat-value" id="pickedContrast">—</span>
+                </div>
+            </div>
+            <div class="wcag-badges" id="wcagBadgesImage"></div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
