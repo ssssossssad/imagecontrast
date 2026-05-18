@@ -278,12 +278,12 @@ input[type="color"] {
     margin: 0 0 12px;
     font-size: 15px;
     color: #334155;
+    text-align: center;
 }
 
 .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    display: flex;
+    justify-content: center;
     margin-bottom: 12px;
 }
 
@@ -296,6 +296,8 @@ input[type="color"] {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    width: 100%;
+    max-width: 250px;
 }
 
 .stat-label {
@@ -311,7 +313,6 @@ input[type="color"] {
 }
 
 @media (max-width: 480px) {
-    .stats-grid { grid-template-columns: 1fr 1fr; }
     .tabs { gap: 4px; }
     .tab { padding: 8px 10px; font-size: 13px; }
 }
